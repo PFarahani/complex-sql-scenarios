@@ -4,26 +4,35 @@ This document defines the standardized schema used throughout the SQL patterns i
 
 ## Entity Relationship Overview
 
-```
-                    ┌─────────────────┐
-                    │   dim_users     │
-                    └────────┬────────┘
-                             │
-    ┌──────────────┐         │         ┌──────────────┐
-    │  dim_hotels  │◄────────┼────────►│ dim_cities   │
-    └──────┬───────┘         │         └──────────────┘
-           │                 │
-           ▼                 ▼
-    ┌──────────────────────────────────┐
-    │         fact_bookings            │
-    └──────────────┬───────────────────┘
-                   │
-    ┌──────────────┼──────────────────┐
-    │              │                  │
-    ▼              ▼                  ▼
-┌──────────┐ ┌───────────────┐ ┌────────────────┐
-│fact_ledger│ │log_search_events│ │dim_booking_events│
-└──────────┘ └───────────────┘ └────────────────┘
+```mermaid
+graph TD
+    %% Top Tier
+    Users[dim_users]
+    
+    %% Middle Tier (Inputs)
+    Hotels[dim_hotels]
+    Cities[dim_cities]
+    
+    %% Central Fact Table
+    Bookings[fact_bookings]
+    
+    %% Bottom Tier (Outputs/Downstream)
+    Ledger[fact_ledger]
+    Logs[log_search_events]
+    Events[dim_booking_events]
+
+    %% Relationships
+    Users --> Bookings
+    Hotels --> Bookings
+    Cities --> Bookings
+    
+    %% Optional: Link Hotels and Cities if they are related (as per your horizontal line)
+    Hotels -.- Cities
+
+    %% Downstream flows
+    Bookings --> Ledger
+    Bookings --> Logs
+    Bookings --> Events
 ```
 
 ## Core Fact Tables
